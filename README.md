@@ -30,12 +30,12 @@ La base se crea vacía y los scripts de `db/init/` la llenan en orden: schema �
 | Servicio | Dirección | Credenciales |
 |---|---|---|
 | API | http://localhost:4000/api/health | — |
-| PostgreSQL | `localhost:5433` | usuario, contraseña y BD: `rutamaya` |
+| PostgreSQL | `localhost:5434` | usuario, contraseña y BD: `rutamaya` |
 
-Los puertos y credenciales se cambian copiando `.env.example` como `.env`. Si el 5433 ya está ocupado:
+Los puertos y credenciales se cambian copiando `.env.example` como `.env`. Si el 5434 ya está ocupado:
 
 ```powershell
-$env:DB_PORT=5434; docker compose up -d --build
+$env:DB_PORT=5435; docker compose up -d --build
 ```
 
 Para volver a la base recién creada (los scripts de init solo corren con el volumen vacío):

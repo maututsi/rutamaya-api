@@ -11,7 +11,7 @@ export const config = {
   corsOrigen: process.env.CORS_ORIGIN ?? '*',
   db: {
     host: process.env.PGHOST ?? 'localhost',
-    port: entero(process.env.PGPORT, 5433),
+    port: entero(process.env.PGPORT, 5434),
     user: process.env.PGUSER ?? 'rutamaya',
     password: process.env.PGPASSWORD ?? 'rutamaya',
     database: process.env.PGDATABASE ?? 'rutamaya',

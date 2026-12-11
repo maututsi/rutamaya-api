@@ -18,7 +18,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rutamaya}
       POSTGRES_DB: ${POSTGRES_DB:-rutamaya}
     ports:
-      - "${DB_PORT:-5433}:5432"
+      - "${DB_PORT:-5434}:5432"
     volumes:
       - rutamaya_data:/var/lib/postgresql/data
     healthcheck:
