@@ -19,6 +19,20 @@ export class NotFoundError extends AppError {
   }
 }
 
+/** 409: la operación choca con el estado actual (p. ej. cancelar una corrida ya cancelada) */
+export class ConflictError extends AppError {
+  constructor(code, message) {
+    super(409, code, message);
+  }
+}
+
+/** 422: los datos tienen buen formato pero no tienen sentido para el negocio */
+export class UnprocessableError extends AppError {
+  constructor(code, message) {
+    super(422, code, message);
+  }
+}
+
 export class ValidationError extends AppError {
   /** @param {{ campo: string, mensaje: string }[]} detalles */
   constructor(detalles) {

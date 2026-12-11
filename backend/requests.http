@@ -1,0 +1,143 @@
+# =====================================================================
+#  RutaMaya · Peticiones de ejemplo (extensión REST Client de VS Code)
+#  Usan los datos del seed con la BD recién creada: C1 = corrida 1, etc.
+#  Cada bloque marcado ✗ debe responder 409 con el nombre del trigger.
+# =====================================================================
+@api = http://localhost:4000/api
+
+### Salud
+GET {{api}}/health
+
+### Catálogos
+GET {{api}}/rutas/1
+
+### -------------------------------------------------- E1 · Crear corrida
+POST {{api}}/corridas
+Content-Type: application/json
+
+{ "id_ruta": 3, "id_tipo_servicio": 1, "id_distribucion": 1, "fecha_hora_salida": "2030-01-15T10:00" }
+
+### Detalle de corrida (escalas, unidad, conductores, andenes, boletos)
+GET {{api}}/corridas/1
+
+### -------------------------------------------------- Asignar unidad (T7)
+### ✗ Autobús 103 en mantenimiento → C6
+POST {{api}}/corridas/6/asignar-unidad
+Content-Type: application/json
+
+{ "id_autobus": 3 }
+
+### ✗ Autobús 101 traslapa con C1
+POST {{api}}/corridas/6/asignar-unidad
+Content-Type: application/json
+
+{ "id_autobus": 1 }
+
+### ✓ Autobús 102 → C6
+POST {{api}}/corridas/6/asignar-unidad
+Content-Type: application/json
+
+{ "id_autobus": 2 }
+
+### -------------------------------------------------- E3 · Asignar conductor (T3)
+### ✗ Juan (titular de C1) → C3: solo 50 min de descanso
+POST {{api}}/corridas/3/asignar-conductor
+Content-Type: application/json
+
+{ "id_conductor": 1, "rol": "RELEVO" }
+
+### ✗ Roberto: licencia vencida
+POST {{api}}/corridas/4/asignar-conductor
+Content-Type: application/json
+
+{ "id_conductor": 5, "rol": "TITULAR" }
+
+### ✓ Luis (AD) → C5, doble piso
+POST {{api}}/corridas/5/asignar-conductor
+Content-Type: application/json
+
+{ "id_conductor": 9, "rol": "TITULAR" }
+
+### -------------------------------------------------- E4 · Asignar andén (T4)
+### ✗ MID-1 (cupo 1) ya lo ocupa C1
+POST {{api}}/corridas/2/asignar-anden
+Content-Type: application/json
+
+{ "orden_escala": 1, "id_anden": 1, "tipo_movimiento": "SALIDA" }
+
+### ✓ MID-2
+POST {{api}}/corridas/2/asignar-anden
+Content-Type: application/json
+
+{ "orden_escala": 1, "id_anden": 2, "tipo_movimiento": "SALIDA" }
+
+### -------------------------------------------------- E5 · Vender boleto (T2)
+### Mapa de asientos de C1 para el tramo 1→3
+GET {{api}}/corridas/1/asientos?origen=1&destino=3
+
+### Cotización
+GET {{api}}/boletos/cotizacion?id_corrida=1&origen=1&destino=3&id_tipo_descuento=2
+
+### ✗ Asiento 1 de C1 en 1→3 (ocupado 1→2 y 2→4)
+POST {{api}}/boletos
+Content-Type: application/json
+
+{ "id_corrida": 1, "numero_asiento": 1, "origen": 1, "destino": 3,
+  "id_pasajero": 7, "id_tipo_descuento": 1, "metodo_pago": "TARJETA" }
+
+### ✓ Asiento 5 de C1 en 1→3
+POST {{api}}/boletos
+Content-Type: application/json
+
+{ "id_corrida": 1, "numero_asiento": 5, "origen": 1, "destino": 3,
+  "id_pasajero": 7, "id_tipo_descuento": 1, "metodo_pago": "TARJETA" }
+
+### -------------------------------------------------- E6 · Cambiar asiento (T2 + T6)
+### ✗ Boleto RM-DEMO-0003 (asiento 2) → asiento 1, ocupado
+PATCH {{api}}/boletos/3/cambiar-asiento
+Content-Type: application/json
+
+{ "numero_asiento": 1 }
+
+### ✓ → asiento 20, con motivo
+PATCH {{api}}/boletos/3/cambiar-asiento
+Content-Type: application/json
+
+{ "numero_asiento": 20, "observacion_cambio": "El pasajero pidió ventana" }
+
+### Historial del boleto
+GET {{api}}/boletos/3/historial
+
+### -------------------------------------------------- E7 · Documentar equipaje
+POST {{api}}/boletos/1/equipaje
+Content-Type: application/json
+
+{ "descripcion": "Maleta mediana verde", "peso_kg": 14.2 }
+
+### -------------------------------------------------- E8 · Estado del equipaje (T5)
+### TL-DEMO-0001 → EN_TRANSITO y luego DESCARGADO
+PATCH {{api}}/equipaje/1/estado
+Content-Type: application/json
+
+{ "estado": "EN_TRANSITO", "observacion_estado": "Cargada en bodega" }
+
+###
+PATCH {{api}}/equipaje/1/estado
+Content-Type: application/json
+
+{ "estado": "DESCARGADO" }
+
+### ✗ ENTREGADO sin presentar el talón
+PATCH {{api}}/equipaje/1/estado
+Content-Type: application/json
+
+{ "estado": "ENTREGADO" }
+
+### ✓ ENTREGADO con el talón
+PATCH {{api}}/equipaje/1/estado
+Content-Type: application/json
+
+{ "estado": "ENTREGADO", "codigo_talon": "TL-DEMO-0001" }
+
+### -------------------------------------------------- E2 · Cancelar corrida (T1)
+PATCH {{api}}/corridas/1/cancelar

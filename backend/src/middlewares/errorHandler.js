@@ -14,7 +14,16 @@ const ERRORES_PG = {
   '22P02': { status: 400, code: 'DATO_INVALIDO', message: 'Uno de los datos no tiene el formato correcto.' },
 };
 
-const enviarError = (res, status, error) => res.status(status).json({ ok: false, error });
+/** Mensajes más claros para las restricciones que el usuario puede provocar desde la interfaz */
+const MENSAJES_RESTRICCION = {
+  ux_unidad_activa_por_corrida: 'La corrida ya tiene un autobús asignado.',
+  ux_rol_activo_por_corrida: 'La corrida ya tiene un conductor activo con ese rol.',
+  ux_conductor_activo_por_corrida: 'El conductor ya está asignado a esta corrida.',
+  boleto_folio_key: 'Se generó un folio repetido; intente de nuevo.',
+  equipaje_codigo_talon_key: 'Se generó un talón repetido; intente de nuevo.',
+};
+
+const enviarError =(res, status, error) => res.status(status).json({ ok: false, error });
 
 /** 404 para cualquier URL que no tenga endpoint */
 export const noEncontrado = (req, _res, next) =>
@@ -51,7 +60,7 @@ export function errorHandler(err, req, res, next) {
     }
     return enviarError(res, mapeo.status, {
       code: mapeo.code,
-      message: mapeo.message,
+      message: MENSAJES_RESTRICCION[err.constraint] ?? mapeo.message,
       trigger: null,
       restriccion: err.constraint ?? null,
       detalle: err.detail ?? err.message,

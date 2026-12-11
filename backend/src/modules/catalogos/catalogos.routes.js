@@ -11,6 +11,7 @@ router.get('/terminales', controller.listarTerminales);
 router.get('/rutas', controller.listarRutas);
 router.get('/rutas/:id', validar({ params: esquemas.idParam }), controller.obtenerRuta);
 router.get('/tipos-servicio', controller.listarTiposServicio);
+router.get('/distribuciones', controller.listarDistribuciones);
 router.get('/descuentos', controller.listarDescuentos);
 router.get('/conductores', controller.listarConductores);
 router.get('/autobuses', controller.listarAutobuses);

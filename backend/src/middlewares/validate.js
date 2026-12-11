@@ -40,6 +40,14 @@ export const validar = (esquemasPorParte) => (req, _res, next) => {
 
 /** Esquemas reutilizables */
 export const esquemas = {
+  /** Entero positivo; acepta texto ("5") porque params y query siempre llegan como texto */
   id: z.coerce.number().int().positive(),
   idParam: z.object({ id: z.coerce.number().int().positive() }),
+  /** Entero positivo en el body (JSON), sin conversión */
+  idBody: z.number().int().positive(),
+  /** Fecha y hora local de la terminal, sin zona: 2026-12-12T07:00 o 2026-12-12T07:00:00 */
+  fechaHora: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/, 'Formato esperado: AAAA-MM-DDTHH:MM'),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato esperado: AAAA-MM-DD'),
+  /** Texto libre opcional; vacío se guarda como NULL */
+  observacion: z.string().trim().max(200).nullish().transform((v) => v || null),
 };

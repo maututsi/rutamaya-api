@@ -7,6 +7,7 @@ import * as service from './catalogos.service.js';
 export const listarTerminales = async (_req, res) => responder(res, await service.listarTerminales());
 export const listarRutas = async (_req, res) => responder(res, await service.listarRutas());
 export const listarTiposServicio = async (_req, res) => responder(res, await service.listarTiposServicio());
+export const listarDistribuciones = async (_req, res) => responder(res, await service.listarDistribuciones());
 export const listarDescuentos = async (_req, res) => responder(res, await service.listarDescuentos());
 export const listarConductores = async (_req, res) => responder(res, await service.listarConductores());
 export const listarAutobuses = async (_req, res) => responder(res, await service.listarAutobuses());

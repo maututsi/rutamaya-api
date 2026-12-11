@@ -61,6 +61,17 @@ export async function listarTiposServicio() {
   return rows;
 }
 
+export async function listarDistribuciones() {
+  const { rows } = await query(`
+    SELECT d.id_distribucion, d.nombre, d.total_asientos,
+           COUNT(a.id_asiento) FILTER (WHERE a.ubicacion = 'VENTANA')::INT AS ventanas
+      FROM distribucion_asientos d
+      LEFT JOIN asiento a ON a.id_distribucion = d.id_distribucion
+     GROUP BY d.id_distribucion
+     ORDER BY d.id_distribucion`);
+  return rows;
+}
+
 export async function listarDescuentos() {
   const { rows } = await query(`
     SELECT id_tipo_descuento, clave, descripcion, porcentaje

@@ -7,6 +7,7 @@ import * as repo from './catalogos.repository.js';
 export const listarTerminales = () => repo.listarTerminales();
 export const listarRutas = () => repo.listarRutas();
 export const listarTiposServicio = () => repo.listarTiposServicio();
+export const listarDistribuciones = () => repo.listarDistribuciones();
 export const listarDescuentos = () => repo.listarDescuentos();
 export const listarConductores = () => repo.listarConductores();
 export const listarAutobuses = () => repo.listarAutobuses();
