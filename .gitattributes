@@ -1,0 +1,2 @@
+# Los scripts de shell deben conservar LF para correr en bash (Linux, macOS o Git Bash)
+*.sh text eol=lf

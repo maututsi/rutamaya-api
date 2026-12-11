@@ -1,0 +1,10 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (solo se versionan los .env.example)
+.env
+
+# Logs y archivos del sistema
+*.log
+.DS_Store
+Thumbs.db

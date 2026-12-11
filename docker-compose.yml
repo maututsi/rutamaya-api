@@ -1,0 +1,54 @@
+# RutaMaya · API y base de datos
+# Levanta Postgres (schema, triggers y seed) y la API:  docker compose up -d --build
+# El repositorio principal (admin-db-moreira-palma/ordinario) usa este repo como submódulo
+# y agrega el frontend y pgAdmin en su propio docker-compose.yml.
+name: rutamaya
+
+services:
+  db:
+    # La imagen copia db/init/*.sql a /docker-entrypoint-initdb.d/ (ver db/Dockerfile)
+    build:
+      context: ./db
+      dockerfile: Dockerfile
+    image: rutamaya-db
+    container_name: rutamaya_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rutamaya}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rutamaya}
+      POSTGRES_DB: ${POSTGRES_DB:-rutamaya}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - rutamaya_data:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: mientras corren los scripts de init, Postgres solo escucha por socket,
+      # así que el contenedor no se marca healthy hasta que el seed terminó.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: rutamaya-api
+    container_name: rutamaya_api
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-rutamaya}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-rutamaya}
+      PGDATABASE: ${POSTGRES_DB:-rutamaya}
+    ports:
+      - "${API_PORT:-4000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  rutamaya_data:
